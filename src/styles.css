@@ -55,7 +55,7 @@ h1{font-size:clamp(42px,4.5vw,69px);line-height:1.05;letter-spacing:-.055em;marg
 .map-legend{position:absolute;bottom:19px;left:22px;display:flex;align-items:center;gap:16px;background:#f8f8efdf;border:1px solid #c8d3c7;border-radius:8px;padding:9px 12px;pointer-events:none}
 .map-legend span{display:flex;align-items:center;gap:7px;font-size:11px;color:#2b3b2f;font-weight:550}
 .legend-country{width:12px;height:12px;border-radius:3px;background:#5d9b67;border:1px solid #42784b}
-.legend-city{width:10px;height:10px;border-radius:50%;background:#d65e3b;border:2px solid #f8f6ed;box-shadow:0 0 0 1px #96341a}
+.legend-city{width:8px;height:8px;border-radius:50%;background:#d65e3b;border:1.5px solid #f8f6ed;box-shadow:0 0 0 1px #96341a}
 .map-controls{position:absolute;right:18px;bottom:24px;display:flex;flex-direction:column;gap:7px}
 .map-controls button{width:36px;height:36px;display:grid;place-items:center;background:#faf9f1;color:#263a2e;border:1px solid #c6d0c3;border-radius:8px;box-shadow:0 1px 3px #263b2910}
 .map-controls button:hover{background:#eef1e6}
@@ -64,7 +64,7 @@ h1{font-size:clamp(42px,4.5vw,69px);line-height:1.05;letter-spacing:-.055em;marg
 .zoom-controls button+button{border-top:1px solid #d5dbcf}
 .map-credit{position:absolute;right:18px;bottom:4px;color:#53665a;font-size:9px;pointer-events:none}
 .city-marker{width:18px;height:18px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;z-index:2}
-.city-marker .marker-dot{display:block;width:10px;height:10px;border-radius:50%;background:#b84528;border:2px solid #fff9ea;box-shadow:0 0 0 1px #96341a,0 1px 4px #344c3b45;transition:transform .15s}
+.city-marker .marker-dot{display:block;width:7px;height:7px;border-radius:50%;background:#b84528;border:1.5px solid #fff9ea;box-shadow:0 0 0 1px #96341a,0 1px 3px #344c3b45;transition:transform .15s}
 .city-marker:hover .marker-dot,.city-marker:focus-visible .marker-dot{transform:scale(1.5)}
 .map-message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 18px;background:#faf8ef;border-radius:8px;font-size:14px;text-align:center}
 .city-panel{position:absolute;top:16px;right:16px;width:min(290px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#faf8f0;border:1px solid #d3d9cb;border-radius:12px;box-shadow:0 8px 28px #24392c25;padding:22px;z-index:5}
@@ -124,7 +124,7 @@ footer span{margin:0 5px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .search-hint{font-family:inherit;font-size:11px;line-height:17px;min-width:17px;text-align:center;border:1px solid #dce0d4;border-radius:4px;color:#49564a}
-.city-marker .marker-label{display:none;position:absolute;left:19px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:650;letter-spacing:.01em;color:#304838;text-shadow:0 1px 2px #fffdf3,1px 0 2px #fffdf3,-1px 0 2px #fffdf3,0 -1px 2px #fffdf3;pointer-events:none}
+.city-marker .marker-label{display:none;position:absolute;left:16px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:650;letter-spacing:.01em;color:#304838;text-shadow:0 1px 2px #fffdf3,1px 0 2px #fffdf3,-1px 0 2px #fffdf3,0 -1px 2px #fffdf3;pointer-events:none}
 .city-marker[data-featured="true"] .marker-label,.detail-zoom .city-marker .marker-label,.city-marker:hover .marker-label,.city-marker:focus-visible .marker-label{display:block}
 /* Phase 2B-2: Auth, Onboarding, Trip Modal & Photo Actions */
 .auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f8f6f0}
