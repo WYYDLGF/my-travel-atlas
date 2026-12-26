@@ -95,7 +95,7 @@ export function RecentTrips({
                   >
                     <div className="trip-image">
                       {photo?.url ? (
-                        <img src={photo.url} alt={photo.alt} />
+                        <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" />
                       ) : (
                         <div className="photo-fallback">
                           <Icon name="camera" />

@@ -161,7 +161,7 @@ export function TripsPage({
                       >
                         <div className="trip-image">
                           {coverPhoto?.url ? (
-                            <img src={coverPhoto.url} alt={coverPhoto.alt || t.title} />
+                            <img src={coverPhoto.url} alt={coverPhoto.alt || t.title} loading="lazy" decoding="async" />
                           ) : (
                             <div className="photo-fallback">
                               <Icon name="camera" />

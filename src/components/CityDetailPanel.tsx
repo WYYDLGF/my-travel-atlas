@@ -153,7 +153,7 @@ export function CityDetailPanel({
                     {tripPhotos.map(photo => (
                       <div key={photo.id} className="panel-photo-thumb">
                         {photo.url ? (
-                          <img src={photo.url} alt={photo.alt} />
+                          <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" />
                         ) : (
                           <div className="photo-fallback">
                             <Icon name="camera" size={14} />

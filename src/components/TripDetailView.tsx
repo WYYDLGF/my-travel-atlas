@@ -318,7 +318,7 @@ export function TripDetailView({
             {tripPhotos.map(photo => (
               <div key={photo.id} className="detail-photo-tile">
                 {photo.url ? (
-                  <img src={photo.url} alt={photo.alt || trip.title} />
+                  <img src={photo.url} alt={photo.alt || trip.title} loading="lazy" decoding="async" />
                 ) : (
                   <div className="photo-fallback">
                     <Icon name="camera" />
@@ -534,7 +534,7 @@ export function TripDetailView({
                       {cityPhotos.map(photo => (
                         <div key={photo.id} className="detail-photo-tile">
                           {photo.url ? (
-                            <img src={photo.url} alt={photo.alt || city.name} />
+                            <img src={photo.url} alt={photo.alt || city.name} loading="lazy" decoding="async" />
                           ) : (
                             <div className="photo-fallback">
                               <Icon name="camera" />

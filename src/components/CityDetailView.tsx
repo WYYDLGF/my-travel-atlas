@@ -175,7 +175,7 @@ export function CityDetailView({
             {cityPhotos.map(photo => (
               <div key={photo.id} className="detail-photo-tile">
                 {photo.url ? (
-                  <img src={photo.url} alt={photo.alt || city.name} />
+                  <img src={photo.url} alt={photo.alt || city.name} loading="lazy" decoding="async" />
                 ) : (
                   <div className="photo-fallback">
                     <Icon name="camera" />

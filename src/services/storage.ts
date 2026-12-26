@@ -2,9 +2,56 @@ import type { Photo } from '../types/atlas'
 import { requireSupabase } from './supabase'
 
 const BUCKET = 'trip-photos'
-const MAX_LONG_EDGE = 1920
-const TARGET_MAX_BYTES = 2.5 * 1024 * 1024
-const QUALITY_STEPS = [0.82, 0.72, 0.62, 0.5]
+const MAX_LONG_EDGE = 1440
+const TARGET_MAX_BYTES = 550 * 1024
+const QUALITY_STEPS = [0.78, 0.68, 0.58, 0.48]
+const SIGNED_URL_TTL_SECONDS = 86400
+const SIGNED_URL_CACHE_KEY = 'mta_signed_photo_urls_v1'
+const SIGNED_URL_REFRESH_BUFFER_MS = 5 * 60 * 1000
+
+interface CachedSignedUrl {
+  url: string
+  expiresAt: number
+}
+
+const memoryUrlCache = new Map<string, CachedSignedUrl>()
+let sessionCacheHydrated = false
+
+function hydrateUrlCache(): void {
+  if (sessionCacheHydrated || typeof sessionStorage === 'undefined') return
+  sessionCacheHydrated = true
+  try {
+    const raw = sessionStorage.getItem(SIGNED_URL_CACHE_KEY)
+    if (!raw) return
+    const parsed = JSON.parse(raw) as Record<string, CachedSignedUrl>
+    const now = Date.now()
+    for (const [path, entry] of Object.entries(parsed)) {
+      if (entry?.url && entry.expiresAt > now + SIGNED_URL_REFRESH_BUFFER_MS) {
+        memoryUrlCache.set(path, entry)
+      }
+    }
+  } catch {
+    // Ignore storage errors (e.g. private browsing quotas)
+  }
+}
+
+function persistUrlCache(): void {
+  if (typeof sessionStorage === 'undefined') return
+  try {
+    const now = Date.now()
+    const payload: Record<string, CachedSignedUrl> = {}
+    for (const [path, entry] of memoryUrlCache.entries()) {
+      if (entry.expiresAt > now + SIGNED_URL_REFRESH_BUFFER_MS) {
+        payload[path] = entry
+      } else {
+        memoryUrlCache.delete(path)
+      }
+    }
+    sessionStorage.setItem(SIGNED_URL_CACHE_KEY, JSON.stringify(payload))
+  } catch {
+    // Ignore quota errors
+  }
+}
 
 function safeExtension(filename: string): string {
   const parts = filename.toLowerCase().split('.')
@@ -45,7 +92,7 @@ async function convertHeicToJpeg(file: File): Promise<File> {
   const result = await fn({
     blob: inputBlob,
     toType: 'image/jpeg',
-    quality: 0.9,
+    quality: 0.85,
   })
   const blob = Array.isArray(result) ? result[0] : result
   if (!blob) {
@@ -171,7 +218,7 @@ export async function uploadTripPhoto(
   const storagePath = `${atlasId}/${tripId}/${fileId}.${ext}`
 
   const { error } = await client.storage.from(BUCKET).upload(storagePath, prepared, {
-    cacheControl: '3600',
+    cacheControl: '31536000',
     upsert: false,
     contentType: prepared.type || undefined,
   })
@@ -181,27 +228,41 @@ export async function uploadTripPhoto(
 
 export async function resolvePhotoUrls(
   photos: Photo[],
-  expiresInSeconds = 3600,
+  expiresInSeconds = SIGNED_URL_TTL_SECONDS,
 ): Promise<Photo[]> {
-  const paths = photos
-    .map(p => p.storagePath)
-    .filter((p): p is string => Boolean(p))
-  if (!paths.length) return photos
+  hydrateUrlCache()
+  const now = Date.now()
+  const urlByPath = new Map<string, string>()
+  const missingPaths: string[] = []
 
-  const client = requireSupabase()
-  const { data, error } = await client.storage
-    .from(BUCKET)
-    .createSignedUrls(paths, expiresInSeconds)
-
-  if (error || !data) {
-    console.warn('Unable to resolve signed photo URLs:', error)
-    return photos
+  for (const photo of photos) {
+    const path = photo.storagePath
+    if (!path) continue
+    const cached = memoryUrlCache.get(path)
+    if (cached && cached.expiresAt > now + SIGNED_URL_REFRESH_BUFFER_MS) {
+      urlByPath.set(path, cached.url)
+    } else if (!missingPaths.includes(path)) {
+      missingPaths.push(path)
+    }
   }
 
-  const urlByPath = new Map<string, string>()
-  for (const item of data) {
-    if (item.path && item.signedUrl) {
-      urlByPath.set(item.path, item.signedUrl)
+  if (missingPaths.length > 0) {
+    const client = requireSupabase()
+    const { data, error } = await client.storage
+      .from(BUCKET)
+      .createSignedUrls(missingPaths, expiresInSeconds)
+
+    if (error || !data) {
+      console.warn('Unable to resolve signed photo URLs:', error)
+    } else {
+      const expiresAt = now + expiresInSeconds * 1000
+      for (const item of data) {
+        if (item.path && item.signedUrl) {
+          urlByPath.set(item.path, item.signedUrl)
+          memoryUrlCache.set(item.path, { url: item.signedUrl, expiresAt })
+        }
+      }
+      persistUrlCache()
     }
   }
 
@@ -215,4 +276,6 @@ export async function deleteStoragePhoto(storagePath: string): Promise<void> {
   const client = requireSupabase()
   const { error } = await client.storage.from(BUCKET).remove([storagePath])
   if (error) throw error
+  memoryUrlCache.delete(storagePath)
+  persistUrlCache()
 }

@@ -123,7 +123,7 @@ export function CitiesPage({
                             aria-label={`Open ${city.name} details`}
                           >
                             {coverUrl ? (
-                              <img src={coverUrl} alt={coverAlt || city.name} />
+                              <img src={coverUrl} alt={coverAlt || city.name} loading="lazy" decoding="async" />
                             ) : (
                               <div className="photo-fallback">
                                 <Icon name="camera" />
