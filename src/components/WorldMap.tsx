@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import type { AtlasData, City, MapMode, Trip } from '../types/atlas'
+import type { AtlasData, City, MapMode, Photo, Trip } from '../types/atlas'
 import { useWorldMap } from '../hooks/useWorldMap'
 import { MapControls } from './MapControls'
 import { CityDetailPanel } from './CityDetailPanel'
@@ -14,6 +14,8 @@ export function WorldMap({
   onMode,
   onEditTrip,
   onDataChange,
+  onPhotoAdded,
+  onPhotoRemoved,
 }: {
   data: AtlasData
   mode: MapMode
@@ -23,6 +25,8 @@ export function WorldMap({
   onMode: (m: MapMode) => void
   onEditTrip?: (trip: Trip) => void
   onDataChange?: () => void
+  onPhotoAdded?: (photo: Photo) => void
+  onPhotoRemoved?: (photoId: string) => void
 }) {
   const world = useWorldMap(data, mode, onSelect, onMode)
   useEffect(() => {
@@ -66,6 +70,8 @@ export function WorldMap({
           onClose={onClose}
           onEditTrip={onEditTrip}
           onDataChange={onDataChange}
+          onPhotoAdded={onPhotoAdded}
+          onPhotoRemoved={onPhotoRemoved}
         />
       )}
     </section>

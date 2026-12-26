@@ -24,7 +24,7 @@ function readPageFromHash(): AppPage {
 
 export default function App() {
   const auth = useAuth()
-  const { data, status, error, reload } = useAtlasData(undefined, auth.status === 'signed_in')
+  const { data, status, error, reload, addPhoto, removePhoto } = useAtlasData(undefined, auth.status === 'signed_in')
   const [page, setPage] = useState<AppPage>(readPageFromHash)
   const [mode, setMode] = useState<MapMode>('map')
   const [selected, setSelected] = useState<City | null>(null)
@@ -186,6 +186,8 @@ export default function App() {
               onClose={() => setSelected(null)}
               onEditTrip={data.isDemo ? undefined : openEditTrip}
               onDataChange={reload}
+              onPhotoAdded={addPhoto}
+              onPhotoRemoved={removePhoto}
             />
             <div className="map-caption">
               <span>
@@ -210,6 +212,8 @@ export default function App() {
               onViewCityOnMap={selectOnMap}
               onEditTrip={data.isDemo ? undefined : openEditTrip}
               onDataChange={reload}
+              onPhotoAdded={addPhoto}
+              onPhotoRemoved={removePhoto}
             />
           ) : (
             <TripsPage
@@ -218,6 +222,8 @@ export default function App() {
               onEditTrip={data.isDemo ? undefined : openEditTrip}
               onAddTrip={data.isDemo ? undefined : openNewTrip}
               onDataChange={reload}
+              onPhotoAdded={addPhoto}
+              onPhotoRemoved={removePhoto}
             />
           ))}
 
@@ -231,6 +237,8 @@ export default function App() {
               onViewOnMap={selectOnMap}
               onEditCity={data.isDemo ? undefined : setEditingCity}
               onDataChange={reload}
+              onPhotoAdded={addPhoto}
+              onPhotoRemoved={removePhoto}
             />
           ) : (
             <CitiesPage

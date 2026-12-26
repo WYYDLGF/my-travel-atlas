@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchAtlasData, isDemoMode, NoAtlasError } from '../services/atlas'
-import type { AtlasData } from '../types/atlas'
+import type { AtlasData, Photo } from '../types/atlas'
 
 export type AtlasLoadStatus = 'loading' | 'ready' | 'empty' | 'no_atlas' | 'error'
 
@@ -11,6 +11,8 @@ export interface UseAtlasDataResult {
   error: string | null
   isDemo: boolean
   reload: () => void
+  addPhoto: (photo: Photo) => void
+  removePhoto: (photoId: string) => void
 }
 
 export function useAtlasData(atlasId?: string, enabled = true): UseAtlasDataResult {
@@ -24,6 +26,21 @@ export function useAtlasData(atlasId?: string, enabled = true): UseAtlasDataResu
 
   const reload = useCallback(() => {
     setReloadToken(prev => prev + 1)
+  }, [])
+
+  const addPhoto = useCallback((photo: Photo) => {
+    setData(prev => {
+      if (!prev) return prev
+      if (prev.photos.some(p => p.id === photo.id)) return prev
+      return { ...prev, photos: [...prev.photos, photo] }
+    })
+  }, [])
+
+  const removePhoto = useCallback((photoId: string) => {
+    setData(prev => {
+      if (!prev) return prev
+      return { ...prev, photos: prev.photos.filter(p => p.id !== photoId) }
+    })
   }, [])
 
   useEffect(() => {
@@ -81,5 +98,14 @@ export function useAtlasData(atlasId?: string, enabled = true): UseAtlasDataResu
     }
   }, [atlasId, enabled, reloadToken])
 
-  return { data, status, isRefreshing, error, isDemo: data?.isDemo ?? demo, reload }
+  return {
+    data,
+    status,
+    isRefreshing,
+    error,
+    isDemo: data?.isDemo ?? demo,
+    reload,
+    addPhoto,
+    removePhoto,
+  }
 }

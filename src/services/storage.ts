@@ -272,6 +272,33 @@ export async function resolvePhotoUrls(
   }))
 }
 
+export async function resolveSinglePhotoUrl(
+  storagePath: string,
+  expiresInSeconds = SIGNED_URL_TTL_SECONDS,
+): Promise<string> {
+  hydrateUrlCache()
+  const now = Date.now()
+  const cached = memoryUrlCache.get(storagePath)
+  if (cached && cached.expiresAt > now + SIGNED_URL_REFRESH_BUFFER_MS) {
+    return cached.url
+  }
+
+  const client = requireSupabase()
+  const { data, error } = await client.storage
+    .from(BUCKET)
+    .createSignedUrl(storagePath, expiresInSeconds)
+
+  if (error || !data?.signedUrl) {
+    console.warn('Unable to resolve signed photo URL:', error)
+    return ''
+  }
+
+  const expiresAt = now + expiresInSeconds * 1000
+  memoryUrlCache.set(storagePath, { url: data.signedUrl, expiresAt })
+  persistUrlCache()
+  return data.signedUrl
+}
+
 export async function deleteStoragePhoto(storagePath: string): Promise<void> {
   const client = requireSupabase()
   const { error } = await client.storage.from(BUCKET).remove([storagePath])

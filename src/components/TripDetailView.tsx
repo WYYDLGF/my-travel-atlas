@@ -7,7 +7,7 @@ import {
   updateTrip,
 } from '../services/atlas'
 import { geocodeCity, type GeocodedCityCandidate } from '../services/boundaries'
-import { deleteStoragePhoto, uploadTripPhoto } from '../services/storage'
+import { deleteStoragePhoto, resolveSinglePhotoUrl, uploadTripPhoto } from '../services/storage'
 import type { AtlasData, City, Photo, Trip } from '../types/atlas'
 import { getTripCityIds } from '../utils/mapData'
 import { estimateTripDistanceKm, formatDateRange, getTripDurationDays } from '../utils/stats'
@@ -21,6 +21,8 @@ interface TripDetailViewProps {
   onViewCityOnMap: (city: City) => void
   onEditTrip?: (trip: Trip) => void
   onDataChange?: () => void
+  onPhotoAdded?: (photo: Photo) => void
+  onPhotoRemoved?: (photoId: string) => void
 }
 
 export function TripDetailView({
@@ -31,6 +33,8 @@ export function TripDetailView({
   onViewCityOnMap,
   onEditTrip,
   onDataChange,
+  onPhotoAdded,
+  onPhotoRemoved,
 }: TripDetailViewProps) {
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -79,7 +83,7 @@ export function TripDetailView({
       const cityName = targetCityId
         ? data.cities.find(c => c.id === targetCityId)?.name ?? ''
         : ''
-      await createPhotoMetadata({
+      const saved = await createPhotoMetadata({
         atlasId: data.atlas.id,
         tripId: trip.id,
         cityId: targetCityId,
@@ -87,7 +91,12 @@ export function TripDetailView({
         alt: cityName ? `${cityName} — ${trip.title}` : trip.title,
         uploadedBy: data.profile.id,
       })
-      onDataChange?.()
+      const url = await resolveSinglePhotoUrl(storagePath)
+      if (onPhotoAdded) {
+        onPhotoAdded({ ...saved, url })
+      } else {
+        onDataChange?.()
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to upload photo.')
     } finally {
@@ -105,7 +114,11 @@ export function TripDetailView({
         await deleteStoragePhoto(photo.storagePath)
       }
       await deletePhotoMetadata(photo.id)
-      onDataChange?.()
+      if (onPhotoRemoved) {
+        onPhotoRemoved(photo.id)
+      } else {
+        onDataChange?.()
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to delete photo.')
     } finally {
