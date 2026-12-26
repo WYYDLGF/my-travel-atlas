@@ -25,17 +25,10 @@ interface TripFormModalProps {
 export function TripFormModal({
   data,
   editingTrip,
-  initialCityId,
   onSaved,
   onClose,
 }: TripFormModalProps) {
-  const initialSelected = editingTrip
-    ? getTripCityIds(editingTrip)
-    : initialCityId
-      ? [initialCityId]
-      : data.cities[0]
-        ? [data.cities[0].id]
-        : []
+  const initialSelected = editingTrip ? getTripCityIds(editingTrip) : []
 
   const [selectedCityIds, setSelectedCityIds] = useState<string[]>(initialSelected)
   const [pendingCities, setPendingCities] = useState<PendingCity[]>([])
