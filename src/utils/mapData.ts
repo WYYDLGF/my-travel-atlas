@@ -34,9 +34,16 @@ export function getVisitedCountryIsoIds(
   const visitedCountryCodes = new Set(
     cities.filter(city => visitedIds.has(city.id)).map(city => city.countryCode),
   )
-  return countries
-    .filter(country => visitedCountryCodes.has(country.code))
-    .map(country => country.isoNumeric)
+  const ids = new Set<string>()
+  for (const country of countries) {
+    if (!visitedCountryCodes.has(country.code)) continue
+    ids.add(country.isoNumeric)
+    const numeric = Number(country.isoNumeric)
+    if (Number.isFinite(numeric)) {
+      ids.add(String(numeric))
+    }
+  }
+  return Array.from(ids)
 }
 
 /**

@@ -75,7 +75,7 @@ export function useWorldMap(
         attributionControl: false,
         minZoom: 0,
         maxZoom: 18,
-        renderWorldCopies: false,
+        renderWorldCopies: true,
       })
     } catch {
       setStatus('error')
