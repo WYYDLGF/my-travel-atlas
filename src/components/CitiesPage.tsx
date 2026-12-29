@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { deleteCity } from '../services/atlas'
 import type { AtlasData, City } from '../types/atlas'
 import { getContinentForCountry } from '../utils/continents'
 import { getTripCityIds } from '../utils/mapData'
@@ -17,12 +19,40 @@ export function CitiesPage({
   onOpenCity,
   onViewCity,
   onEditCity,
+  onDataChange,
 }: {
   data: AtlasData
   onOpenCity: (city: City) => void
   onViewCity: (city: City) => void
   onEditCity?: (city: City) => void
+  onDataChange?: () => void
 }) {
+  const [deletingCityId, setDeletingCityId] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  async function handleDeleteCity(city: City, linkedTripCount: number) {
+    setDeleteError(null)
+    if (linkedTripCount > 0) {
+      const names = data.trips
+        .filter(t => getTripCityIds(t).includes(city.id))
+        .map(t => `"${t.title}"`)
+        .join(', ')
+      setDeleteError(
+        `Cannot delete ${city.name} while it is linked to ${linkedTripCount} ${linkedTripCount === 1 ? 'trip' : 'trips'} (${names}). Remove it from those trips first.`,
+      )
+      return
+    }
+    if (!confirm(`Delete "${city.name}"? This cannot be undone.`)) return
+    setDeletingCityId(city.id)
+    try {
+      await deleteCity(city.id)
+      onDataChange?.()
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete city.')
+    } finally {
+      setDeletingCityId(null)
+    }
+  }
   const continentMap = new Map<string, Map<string, CityEntry[]>>()
 
   for (const city of data.cities) {
@@ -94,6 +124,12 @@ export function CitiesPage({
         </div>
       </div>
 
+      {deleteError && (
+        <p className="form-error" role="alert" style={{ marginBottom: '18px' }}>
+          {deleteError}
+        </p>
+      )}
+
       {orderedContinents.length ? (
         <div className="grouped-sections">
           {orderedContinents.map(({ continent, totalCities, countries }) => (
@@ -162,6 +198,16 @@ export function CitiesPage({
                                   onClick={() => onEditCity(city)}
                                 >
                                   Edit city
+                                </button>
+                              )}
+                              {!data.isDemo && (
+                                <button
+                                  type="button"
+                                  className="btn-link danger-link"
+                                  disabled={deletingCityId === city.id}
+                                  onClick={() => handleDeleteCity(city, linkedTripCount)}
+                                >
+                                  {deletingCityId === city.id ? 'Deleting…' : 'Delete'}
                                 </button>
                               )}
                             </div>

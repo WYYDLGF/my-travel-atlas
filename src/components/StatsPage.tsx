@@ -1,37 +1,9 @@
-import { useEffect, useState } from 'react'
-import { geocodeCity } from '../services/boundaries'
 import type { AtlasData, City } from '../types/atlas'
 import {
   TOTAL_WORLD_CONTINENTS,
   TOTAL_WORLD_COUNTRIES,
   computeAtlasStats,
 } from '../utils/stats'
-
-interface HomePoint {
-  label: string
-  coordinates: [number, number]
-}
-
-const HOME_STORAGE_KEY = 'my_travel_atlas_home_point'
-
-function loadSavedHome(): HomePoint | null {
-  try {
-    const raw = localStorage.getItem(HOME_STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as HomePoint
-    if (
-      parsed &&
-      typeof parsed.label === 'string' &&
-      Array.isArray(parsed.coordinates) &&
-      parsed.coordinates.length === 2
-    ) {
-      return parsed
-    }
-    return null
-  } catch {
-    return null
-  }
-}
 
 export function StatsPage({
   data,
@@ -40,43 +12,7 @@ export function StatsPage({
   data: AtlasData
   onOpenCity: (city: City) => void
 }) {
-  const [home, setHome] = useState<HomePoint | null>(loadSavedHome)
-  const [homeQuery, setHomeQuery] = useState('')
-  const [locatingHome, setLocatingHome] = useState(false)
-  const [homeError, setHomeError] = useState<string | null>(null)
-
-  useEffect(() => {
-    try {
-      if (home) {
-        localStorage.setItem(HOME_STORAGE_KEY, JSON.stringify(home))
-      } else {
-        localStorage.removeItem(HOME_STORAGE_KEY)
-      }
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [home])
-
-  const stats = computeAtlasStats(data, home?.coordinates ?? null)
-
-  async function handleSetHome() {
-    const query = homeQuery.trim()
-    if (!query) return
-    setLocatingHome(true)
-    setHomeError(null)
-    const results = await geocodeCity(query)
-    setLocatingHome(false)
-    if (!results.length) {
-      setHomeError('Could not locate that departure city. Try a different spelling.')
-      return
-    }
-    const best = results[0]
-    setHome({
-      label: `${best.name} (${best.countryCode})`,
-      coordinates: best.coordinates,
-    })
-    setHomeQuery('')
-  }
+  const stats = computeAtlasStats(data, null)
 
   return (
     <section className="subpage">
@@ -90,37 +26,6 @@ export function StatsPage({
             Statistics<span className="title-dot">.</span>
           </h1>
           <p>Overview of your footprint across continents, countries, cities, and distance.</p>
-        </div>
-
-        <div className="home-point-control">
-          <div className="home-point-row">
-            <input
-              type="text"
-              placeholder={home ? `Default: ${home.label}` : 'Default home (fallback)'}
-              value={homeQuery}
-              onChange={e => setHomeQuery(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  handleSetHome()
-                }
-              }}
-            />
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={locatingHome}
-              onClick={handleSetHome}
-            >
-              {locatingHome ? 'Locating…' : home ? 'Update' : 'Set home'}
-            </button>
-            {home && (
-              <button type="button" className="btn-link" onClick={() => setHome(null)}>
-                Clear
-              </button>
-            )}
-          </div>
-          {homeError && <small className="home-error">{homeError}</small>}
         </div>
       </div>
 
@@ -163,11 +68,6 @@ export function StatsPage({
           <strong>
             {stats.totalDistanceKm !== null ? `${stats.totalDistanceKm.toLocaleString()} km` : '—'}
           </strong>
-          <span className="kpi-sub">
-            {home
-              ? `Per-trip departure (fallback: ${home.label})`
-              : 'Add departure city on each trip (or default above)'}
-          </span>
         </article>
       </div>
 

@@ -246,6 +246,7 @@ export default function App() {
               onOpenCity={openCityDetail}
               onViewCity={selectOnMap}
               onEditCity={data.isDemo ? undefined : setEditingCity}
+              onDataChange={reload}
             />
           ))}
 

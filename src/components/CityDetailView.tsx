@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { createPhotoMetadata, deletePhotoMetadata } from '../services/atlas'
+import { createPhotoMetadata, deleteCity, deletePhotoMetadata } from '../services/atlas'
 import { deleteStoragePhoto, resolveSinglePhotoUrl, uploadTripPhoto } from '../services/storage'
 import type { AtlasData, City, Photo, Trip } from '../types/atlas'
 import { getContinentForCountry } from '../utils/continents'
@@ -79,6 +79,28 @@ export function CityDetailView({
     }
   }
 
+  async function handleDeleteCity() {
+    setError(null)
+    if (linkedTrips.length > 0) {
+      const names = linkedTrips.map(t => `"${t.title}"`).join(', ')
+      setError(
+        `Cannot delete ${city.name} while it is linked to ${linkedTrips.length} ${linkedTrips.length === 1 ? 'trip' : 'trips'} (${names}). Remove it from those trips first.`,
+      )
+      return
+    }
+    if (!confirm(`Delete "${city.name}"? This cannot be undone.`)) return
+    setBusyKey('delete-city')
+    try {
+      await deleteCity(city.id)
+      onDataChange?.()
+      onBack()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to delete city.')
+    } finally {
+      setBusyKey(null)
+    }
+  }
+
   async function handleDeletePhoto(photo: Photo) {
     setBusyKey(photo.id)
     setError(null)
@@ -128,6 +150,16 @@ export function CityDetailView({
           {onEditCity && (
             <button type="button" className="btn-primary" onClick={() => onEditCity(city)}>
               Edit city
+            </button>
+          )}
+          {!data.isDemo && (
+            <button
+              type="button"
+              className="btn-secondary danger-link"
+              disabled={busyKey !== null}
+              onClick={handleDeleteCity}
+            >
+              {busyKey === 'delete-city' ? 'Deleting…' : 'Delete city'}
             </button>
           )}
         </div>

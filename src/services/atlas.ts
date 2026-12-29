@@ -234,6 +234,12 @@ export async function updateCity(cityId: string, input: UpdateCityInput): Promis
   return mapCityRow(data as CityRow)
 }
 
+export async function deleteCity(cityId: string): Promise<void> {
+  const client = requireSupabase()
+  const { error } = await client.from('cities').delete().eq('id', cityId)
+  if (error) throw error
+}
+
 export async function saveCityBoundary(
   cityId: string,
   boundaryGeoJson: NonNullable<City['boundaryGeoJson']>,
